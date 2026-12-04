@@ -6,3 +6,6 @@ src-tauri/gen/
 *.log
 *.sqlite3*
 .env*
+
+# Local-only files (never committed)
+ignore/
