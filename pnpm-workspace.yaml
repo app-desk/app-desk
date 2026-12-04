@@ -1,0 +1,7 @@
+# Supply chain policy: never install a package version published less than a day ago.
+# Do not lower or bypass this, locally or in CI.
+minimumReleaseAge: 1440
+
+# esbuild ships its binary as a platform package, so its install script is not needed.
+allowBuilds:
+  esbuild: false

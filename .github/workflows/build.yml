@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      # The pnpm version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      # Installs the toolchain pinned in rust-toolchain.toml.
+      - run: rustup toolchain install
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tauri build --bundles app
+      - run: ditto -c -k --keepParent "src-tauri/target/release/bundle/macos/App desk.app" App-desk.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: App-desk-macos-arm64
+          path: App-desk.zip
+          if-no-files-found: error

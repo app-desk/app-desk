@@ -1,0 +1,376 @@
+/*
+ * App desk styles. Colors use WebKit's macOS system colors where possible.
+ * System colors follow light/dark, the user's accent color, and increased contrast.
+ * Sizes are based on measurements of the default macOS 14-15 controls (AppKit).
+ */
+:root {
+  color-scheme: light dark;
+  --label: -apple-system-label;
+  --label-2: -apple-system-secondary-label;
+  --label-3: -apple-system-tertiary-label;
+  --label-4: -apple-system-quaternary-label;
+  --placeholder: rgba(0, 0, 0, 0.25);
+  --separator: -apple-system-separator;
+  --accent: -apple-system-control-accent;
+  --selection: -apple-system-selected-content-background;
+  --selection-off: -apple-system-unemphasized-selected-content-background;
+  --text-bg: -apple-system-text-background;
+  --red: -apple-system-red;
+
+  --fill-1: rgba(0, 0, 0, 0.05);
+  --fill-2: rgba(0, 0, 0, 0.1);
+  --hairline: rgba(0, 0, 0, 0.1);
+  --control: #ffffff;
+  --control-edge: rgba(0, 0, 0, 0.13);
+  --control-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --group-bg: rgba(255, 255, 255, 0.62);
+  --group-edge: rgba(0, 0, 0, 0.07);
+  --sheet-bg: #f0f0f0;
+  --sheet-edge: rgba(0, 0, 0, 0.22);
+  --plate: rgba(0, 0, 0, 0.09);
+  --xmark-stroke: #ffffff;
+  --toolbar-scrolled: rgba(246, 246, 246, 0.72);
+
+  font: 13px/16px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  letter-spacing: -0.08px;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+  /* Break Korean lines between words, as Apple apps do. */
+  word-break: keep-all;
+  line-break: strict;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --placeholder: rgba(255, 255, 255, 0.25);
+    --fill-1: rgba(255, 255, 255, 0.06);
+    --fill-2: rgba(255, 255, 255, 0.11);
+    --hairline: rgba(255, 255, 255, 0.1);
+    --control: rgba(255, 255, 255, 0.2);
+    --control-edge: rgba(255, 255, 255, 0.06);
+    --control-shadow: 0 0.5px 0.5px rgba(0, 0, 0, 0.25), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+    --group-bg: rgba(255, 255, 255, 0.05);
+    --group-edge: rgba(255, 255, 255, 0.06);
+    --sheet-bg: #2c2c2e;
+    --sheet-edge: rgba(0, 0, 0, 0.6);
+    --plate: rgba(255, 255, 255, 0.13);
+    --xmark-stroke: #1e1e1e;
+    --toolbar-scrolled: rgba(40, 40, 42, 0.72);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+/* The background is drawn by the window's translucent material (underWindowBackground). */
+html, body { background: transparent; overflow: hidden; }
+body { cursor: default; -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; letter-spacing: inherit; }
+input, textarea { font: inherit; letter-spacing: inherit; }
+:focus { outline: none; }
+
+.window { height: 100%; display: flex; flex-direction: column; }
+
+/* ── Unified toolbar (height 52, 78 reserved for the traffic lights) ── */
+.toolbar {
+  position: absolute; inset: 0 0 auto 0; z-index: 3;
+  height: 52px; padding: 0 12px 0 86px;
+  display: flex; align-items: center; gap: 12px;
+}
+/* macOS 26 scroll edge effect: instead of a separator, blur and background fade out over 24px below the toolbar. */
+.toolbar::before {
+  content: ''; position: absolute; inset: 0 0 -24px 0; z-index: -1; pointer-events: none;
+  background: var(--toolbar-scrolled);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 52px, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 52px, transparent 100%);
+  opacity: 0; transition: opacity 150ms;
+}
+.toolbar.scrolled::before { opacity: 1; }
+/* In the fading band (52-76px), blur the content below progressively. Stronger toward the top. */
+.toolbar::after {
+  content: ''; position: absolute; inset: 52px 0 -24px 0; z-index: -1; pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  opacity: 0; transition: opacity 150ms;
+}
+.toolbar.scrolled::after { opacity: 1; }
+.title { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.title h1 { margin: 0; font-size: 15px; line-height: 19px; font-weight: 700; letter-spacing: -0.23px; }
+.title p { margin: 0; font-size: 11px; line-height: 13px; color: var(--label-2); letter-spacing: 0.06px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inactive .title h1, .inactive .title p { color: var(--label-3); }
+.toolbar-items { display: flex; align-items: center; gap: 8px; }
+
+.toolbar-button {
+  width: 32px; height: 28px; display: grid; place-items: center;
+  border: 0; border-radius: 6px; background: transparent; color: var(--label-2);
+}
+.toolbar-button:hover { background: var(--fill-1); }
+.toolbar-button:active { background: var(--fill-2); color: var(--label); }
+.inactive .toolbar-button { color: var(--label-3); }
+
+/* Toolbar search field (NSSearchField, height 28, radius 6) */
+.search {
+  width: 200px; height: 28px; padding: 0 6px 0 8px;
+  display: flex; align-items: center; gap: 5px;
+  border-radius: 6px; background: var(--fill-1); color: var(--label-2);
+  box-shadow: inset 0 0 0 0.5px var(--hairline);
+  transition: box-shadow 120ms;
+}
+.search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent); }
+.search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--label); }
+.search input::placeholder { color: var(--placeholder); }
+.search .clear { display: grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; background: none; color: var(--label-3); }
+
+/* ── Content ── */
+.content { flex: 1; overflow: auto; padding: 68px 20px 32px; position: relative; }
+
+.grid {
+  position: relative;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); justify-items: center;
+  column-gap: 0; row-gap: 18px;
+}
+
+.tile {
+  position: relative; width: 104px; padding: 4px 4px 0;
+  display: flex; flex-direction: column; align-items: center;
+  touch-action: none; outline: none;
+}
+.plate { position: relative; padding: 5px; border-radius: 8px; transition: scale 250ms cubic-bezier(0.34, 1.3, 0.64, 1); }
+.tile.selected .plate { background: var(--plate); }
+
+.label { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 39px; margin-top: 5px; text-align: center; line-height: 15px; }
+.label-text {
+  display: -webkit-inline-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  max-width: 100%; padding: 0 4px; border-radius: 4px;
+  font-size: 12px; letter-spacing: 0; overflow-wrap: break-word;
+}
+.tile.selected .label-text { background: var(--selection); color: #fff; }
+.inactive .tile.selected .label-text,
+.sheet-open .tile.selected .label-text { background: var(--selection-off); color: var(--label); }
+.sheet-open .toolbar-items { opacity: 0.5; pointer-events: none; }
+
+/* A small dot under the icon while running, like the Dock */
+.run-dot { flex: none; width: 5px; height: 5px; margin-top: 4px; border-radius: 50%; background: transparent; transition: background-color 200ms; }
+.run-dot.on { background: var(--label); opacity: 0.85; }
+
+/* App icon: superellipse corners, solid gradient lighter at the top, two shadows */
+.app-icon {
+  display: block; width: var(--size); height: var(--size);
+  filter: drop-shadow(0 0.5px 0.5px rgba(0, 0, 0, 0.2)) drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.14));
+}
+.app-icon-face {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  -webkit-mask: var(--squircle) center / 100% 100% no-repeat; mask: var(--squircle) center / 100% 100% no-repeat;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.08) 100%),
+    var(--tint);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  border-radius: 22.5%;
+  transition: filter 90ms;
+}
+.glyph {
+  color: #fff; font-family: ui-rounded, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  font-size: calc(var(--size) * 0.45); line-height: 1; font-weight: 600; letter-spacing: 0;
+  text-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.16);
+}
+.glyph.emoji { font-size: calc(var(--size) * 0.64); text-shadow: none; filter: drop-shadow(0 0.5px 1px rgba(0, 0, 0, 0.2)); }
+/* Emoji have their own fill and outline, which double-frames them on a colored tile. Put them on a neutral background. */
+.app-icon.emoji .app-icon-face { background: linear-gradient(180deg, #ffffff 0%, #ececf1 100%); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12); }
+@media (prefers-color-scheme: dark) {
+  .app-icon.emoji .app-icon-face { background: linear-gradient(180deg, #48484a 0%, #3a3a3c 100%); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+}
+.tile:active:not(.arranging) .app-icon-face { filter: brightness(0.78); }
+
+/* Bounce once on launch, like the Dock */
+.tile.launching .plate { animation: launch 620ms cubic-bezier(0.3, 0, 0.3, 1); }
+@keyframes launch {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 0 -13px; }
+  55% { translate: 0 0; }
+  72% { translate: 0 -5px; }
+}
+
+/* Edit order: jiggle like Launchpad, with a delete button at the top left */
+.tile.arranging .plate { animation: jiggle var(--jiggle, 130ms) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -53ms); }
+@keyframes jiggle { from { rotate: -1.5deg; } to { rotate: 1.5deg; } }
+.delete-badge {
+  position: absolute; top: -1px; left: -1px; width: 18px; height: 18px;
+  display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 50%;
+  background: #e4e4e6; color: #3a3a3c;
+  box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.32), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+.delete-badge:active { background: #c7c7cc; }
+.tile.dragging { z-index: 10; }
+.delete-badge { transition: opacity 120ms; }
+.tile.dragging .delete-badge { opacity: 0; }
+.tile.launching.selected .plate { background: transparent; }
+.is-arranging .tile.selected .plate { background: transparent; }
+.is-arranging .tile.selected .label-text { background: none; color: var(--label); }
+.tile.dragging .plate { background: transparent; }
+.tile.dragging .label-text { background: none; color: var(--label); }
+.tile.dragging .plate { animation: none; scale: 1.1; transition: scale 120ms cubic-bezier(0, 0, 0.2, 1); }
+.tile.dragging .app-icon { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2)) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.25)); }
+@media (prefers-color-scheme: dark) {
+  .tile.dragging .app-icon { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6)); }
+}
+
+/* ── Empty state (ContentUnavailableView) ── */
+.unavailable {
+  height: 100%; min-height: 300px; margin-top: -26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.unavailable-symbol { color: var(--label-3); margin-bottom: 14px; display: grid; }
+.unavailable h2 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -0.43px; }
+.unavailable p { margin: 6px 0 0; max-width: 330px; color: var(--label-2); font-size: 13px; line-height: 17px; }
+.unavailable .push { margin-top: 18px; }
+
+/* ── Buttons (NSButton push, regular 22 / large 28, radius 5-6) ── */
+.push {
+  height: 22px; min-width: 76px; padding: 0 11px;
+  border: 0; border-radius: 5px;
+  background: var(--control); color: var(--label);
+  box-shadow: var(--control-shadow);
+  font-size: 13px; line-height: 22px; white-space: nowrap;
+}
+.push:active { filter: brightness(0.92); }
+.push.default {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0)), var(--accent);
+  color: #fff; font-weight: 500;
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.2), inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+}
+.inactive .push.default { background: var(--control); color: var(--label); font-weight: 400; box-shadow: var(--control-shadow); }
+.push:disabled { opacity: 0.45; filter: none; }
+.push.default:disabled { background: var(--control); color: var(--label); box-shadow: var(--control-shadow); font-weight: 400; }
+.push.large { height: 28px; padding: 0 14px; border-radius: 6px; line-height: 28px; }
+.push.small { height: 20px; min-width: 0; padding: 0 9px; line-height: 20px; font-size: 12px; border-radius: 4px; }
+
+/* ── Sheet ── */
+.sheet-scrim { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start; padding-top: 32px; }
+.sheet {
+  width: 460px; max-height: calc(100% - 48px); overflow: auto;
+  padding: 20px 20px 20px;
+  border-radius: 12px; background: var(--sheet-bg);
+  box-shadow: 0 0 0 0.5px var(--sheet-edge), 0 22px 48px rgba(0, 0, 0, 0.3), 0 4px 10px rgba(0, 0, 0, 0.12);
+  animation: sheet-in 250ms cubic-bezier(0, 0, 0.58, 1);
+  transform-origin: 50% 0;
+}
+.sheet-scrim.closing .sheet { animation: sheet-out 200ms cubic-bezier(0.42, 0, 1, 1) forwards; }
+@keyframes sheet-in { from { opacity: 0; transform: scale(0.97); } }
+@keyframes sheet-out { to { opacity: 0; transform: scale(0.97); } }
+
+.sheet-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.sheet-heading { min-width: 0; }
+.sheet-heading p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-icon.blank .app-icon-face { color: rgba(255, 255, 255, 0.6); }
+.sheet-header h1 { margin: 0; font-size: 13px; line-height: 16px; font-weight: 700; }
+.sheet-header p { margin: 2px 0 0; color: var(--label-2); font-size: 11px; line-height: 14px; letter-spacing: 0.06px; }
+
+/* System Settings grouped form (radius 8, row height 36, 0.5px separators) */
+.group {
+  margin-bottom: 12px; padding: 0 10px;
+  border-radius: 8px; background: var(--group-bg);
+  box-shadow: 0 0 0 0.5px var(--group-edge);
+}
+.row { min-height: 36px; display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.row + .row { box-shadow: 0 -0.5px 0 var(--separator); }
+.row.top { align-items: flex-start; padding: 8px 0; }
+.row.top .row-label { padding-top: 3px; }
+.row-label { flex: none; width: 92px; color: var(--label); }
+/* English labels ("Working Folder", "Open When Ready") are longer than Korean, so widen the column to keep them on one line. */
+html[lang="en"] .row-label { width: 112px; }
+.row-control { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* Text field (NSTextField rounded, height 22, radius 5) */
+.field {
+  width: 100%; height: 22px; padding: 0 7px;
+  border: 0; border-radius: 5px;
+  background: var(--text-bg); color: var(--label);
+  box-shadow: inset 0 0 0 0.5px var(--control-edge), 0 0.5px 0 rgba(0, 0, 0, 0.04);
+  -webkit-user-select: text; user-select: text; cursor: text;
+  transition: box-shadow 120ms;
+}
+.field::placeholder { color: var(--placeholder); }
+.field:focus { box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 50%, transparent), inset 0 0 0 0.5px color-mix(in srgb, var(--accent) 80%, transparent); }
+.header-icon { padding: 0; border: 0; background: none; border-radius: 12px; }
+.header-icon:active .app-icon-face { filter: brightness(0.85); }
+.palette-sink { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.field-with-button { position: relative; flex: none; width: 72px; }
+.field.icon-field { padding-right: 24px; text-align: center; }
+.inline-button { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--label-2); }
+.inline-button:hover { color: var(--label); }
+.inline-button:active { color: var(--accent); }
+textarea.field { height: auto; min-height: 58px; padding: 5px 7px; resize: none; line-height: 16px; }
+.mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; letter-spacing: 0; }
+
+/* Color (accent color circles of System Settings > Appearance, diameter 16) */
+.swatches { display: flex; gap: 8px; }
+.swatch {
+  width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  position: relative;
+}
+.swatch[aria-checked='true']::after {
+  content: ''; position: absolute; inset: 5px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.3);
+}
+.swatch:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent); }
+
+/* Segmented control (NSSegmentedControl, height 22, radius 6) */
+.segmented { display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: var(--fill-1); box-shadow: inset 0 0 0 0.5px var(--hairline); }
+.segment { height: 18px; padding: 0 10px; border: 0; border-radius: 4.5px; background: transparent; color: var(--label); font-size: 12px; line-height: 18px; white-space: nowrap; }
+.segment.on { background: var(--control); box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.05); }
+.segment:not(.on):active { background: var(--fill-1); }
+
+.path { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: var(--label-2); }
+
+.footnote { margin: -4px 10px 12px; color: var(--label-2); font-size: 11px; line-height: 14px; letter-spacing: 0.06px; }
+.form-warning { display: flex; align-items: flex-start; gap: 4px; margin: -6px 10px 8px; color: var(--label-2); font-size: 11px; line-height: 14px; }
+.form-warning + .footnote { margin-top: 0; }
+.form-warning svg { flex: none; width: 12px; height: 12px; margin-top: 1px; }
+.form-error { margin: -4px 10px 12px; color: var(--red); font-size: 11px; line-height: 14px; }
+.sheet-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+
+/* ── macOS 26 and later (html.modern): capsule controls and large corners ── */
+.modern .sheet { border-radius: 22px; padding: 22px; }
+.modern .group { border-radius: 12px; }
+.modern .push { height: 28px; min-width: 88px; padding: 0 14px; border-radius: 14px; line-height: 28px; }
+.modern .push.large { height: 28px; border-radius: 14px; line-height: 28px; }
+.modern .push.small { height: 24px; min-width: 0; padding: 0 12px; border-radius: 12px; font-size: 13px; line-height: 24px; }
+.modern .row-control .push { height: 24px; min-width: 0; padding: 0 12px; border-radius: 12px; line-height: 24px; }
+.modern .sheet-footer { gap: 10px; }
+.modern .segmented { border-radius: 11px; }
+.modern .segment { height: 20px; border-radius: 9px; line-height: 20px; padding: 0 12px; }
+.modern .field { height: 24px; border-radius: 7px; }
+.modern textarea.field { height: auto; }
+.modern .search { border-radius: 14px; padding-left: 10px; }
+.modern .toolbar-button { width: 28px; height: 28px; border-radius: 14px; background: var(--fill-1); }
+.modern .toolbar-button:hover { background: var(--fill-2); }
+.modern .delete-badge { width: 20px; height: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Hide the focus ring when the window is not key, as macOS does. */
+.inactive .search:focus-within { box-shadow: inset 0 0 0 0.5px var(--hairline); }
+.inactive .field:focus { box-shadow: inset 0 0 0 0.5px var(--control-edge), 0 0.5px 0 rgba(0, 0, 0, 0.04); }
+
+/* Pop-up button (NSPopUpButton): value + up/down chevrons */
+.popup-button {
+  height: 22px; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 9px;
+  border: 0; border-radius: 5px; background: var(--control); color: var(--label); box-shadow: var(--control-shadow);
+  font-size: 13px; white-space: nowrap;
+}
+.popup-button:active { filter: brightness(0.92); }
+.popup-button > svg { flex: none; color: var(--label-2); }
+.popup-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.emoji-value { font-size: 15px; line-height: 1; }
+.modern .popup-button { height: 24px; border-radius: 12px; padding: 0 10px 0 12px; }
+.path.missing .popup-value { color: var(--label-2); }
+.popup-button:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent), var(--control-shadow); }
+
+/* Search is not used while editing the order. */
+.search.disabled { opacity: 0.4; pointer-events: none; }

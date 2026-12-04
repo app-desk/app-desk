@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "App desk",
+  "version": "0.1.0",
+  "identifier": "com.yhk1038.appdesk",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "앱데스크",
+        "width": 920,
+        "height": 640,
+        "minWidth": 520,
+        "minHeight": 400,
+        "center": true,
+        "visible": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "transparent": true,
+        "trafficLightPosition": { "x": 20, "y": 28 },
+        "windowEffects": { "effects": ["underWindowBackground"], "state": "followsWindowActiveState" }
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "category": "Utility",
+    "copyright": "Copyright © 2026 yhk1038. All rights reserved.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.png"],
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "files": {
+        "Resources/ko.lproj/InfoPlist.strings": "resources/ko.lproj/InfoPlist.strings",
+        "Resources/en.lproj/InfoPlist.strings": "resources/en.lproj/InfoPlist.strings"
+      }
+    }
+  }
+}
